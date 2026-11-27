@@ -2,1330 +2,374 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Leaderboard Nilai TKA</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=DM+Mono:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #05080f;
-    --bg2: #0b1120;
-    --bg3: #111827;
-    --card: rgba(255,255,255,0.04);
-    --border: rgba(255,255,255,0.08);
-    --accent: #3b82f6;
-    --accent2: #8b5cf6;
-    --gold: #fbbf24;
-    --silver: #94a3b8;
-    --bronze: #cd7c45;
-    --green: #10b981;
-    --red: #ef4444;
-    --text: #e2e8f0;
-    --muted: #64748b;
-    --glow: rgba(59,130,246,0.3);
-  }
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: 'Space Grotesk', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* BG GRID */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* HEADER */
-  header {
-    position: relative;
-    z-index: 10;
-    padding: 48px 24px 32px;
-    text-align: center;
-    background: linear-gradient(180deg, rgba(59,130,246,0.08) 0%, transparent 100%);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .header-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(59,130,246,0.1);
-    border: 1px solid rgba(59,130,246,0.3);
-    border-radius: 100px;
-    padding: 6px 16px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 20px;
-  }
-
-  .header-badge::before {
-    content: '';
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    animation: pulse 2s infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.8); }
-  }
-
-  h1 {
-    font-family: 'Orbitron', monospace;
-    font-size: clamp(24px, 5vw, 52px);
-    font-weight: 900;
-    letter-spacing: -1px;
-    line-height: 1.1;
-    margin-bottom: 10px;
-    background: linear-gradient(135deg, #e2e8f0 0%, #3b82f6 50%, #8b5cf6 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .subtitle {
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 400;
-    letter-spacing: 0.5px;
-  }
-
-  .stats-row {
-    display: flex;
-    justify-content: center;
-    gap: 24px;
-    margin-top: 28px;
-    flex-wrap: wrap;
-  }
-
-  .stat-pill {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 20px;
-    text-align: center;
-  }
-
-  .stat-pill .val {
-    font-family: 'Orbitron', monospace;
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--accent);
-  }
-
-  .stat-pill .lbl {
-    font-size: 11px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-top: 2px;
-  }
-
-  /* MAIN */
-  main {
-    position: relative;
-    z-index: 10;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 32px 16px 80px;
-  }
-
-  /* SEARCH + CONTROLS */
-  .controls {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .search-wrap {
-    flex: 1;
-    min-width: 220px;
-    position: relative;
-  }
-
-  .search-wrap svg {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--muted);
-    pointer-events: none;
-    width: 16px; height: 16px;
-  }
-
-  #searchInput {
-    width: 100%;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    color: var(--text);
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 14px;
-    padding: 12px 14px 12px 40px;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-
-  #searchInput:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--glow);
-  }
-
-  #searchInput::placeholder { color: var(--muted); }
-
-  .sort-btn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    color: var(--text);
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    padding: 12px 18px;
-    cursor: pointer;
-    transition: all 0.2s;
-    white-space: nowrap;
-  }
-
-  .sort-btn:hover {
-    border-color: var(--accent);
-    background: rgba(59,130,246,0.1);
-  }
-
-  .sort-btn svg { width: 14px; height: 14px; }
-
-  .result-count {
-    font-size: 13px;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    padding: 12px 0;
-  }
-
-  /* TABLE */
-  .table-wrap {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    overflow: hidden;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  thead {
-    background: rgba(59,130,246,0.08);
-    border-bottom: 1px solid var(--border);
-  }
-
-  th {
-    font-family: 'Orbitron', monospace;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding: 14px 16px;
-    text-align: left;
-  }
-
-  th:first-child { text-align: center; width: 60px; }
-  th.num-col { text-align: right; }
-
-  tbody tr {
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-    transition: background 0.15s;
-    animation: fadeIn 0.3s ease both;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  tbody tr:hover {
-    background: rgba(59,130,246,0.05);
-  }
-
-  tbody tr:last-child { border-bottom: none; }
-
-  td {
-    padding: 13px 16px;
-    font-size: 13px;
-    vertical-align: middle;
-  }
-
-  td:first-child { text-align: center; }
-  td.num-col {
-    text-align: right;
-    font-family: 'DM Mono', monospace;
-    font-size: 12px;
-  }
-
-  /* RANK BADGE */
-  .rank-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px; height: 32px;
-    border-radius: 8px;
-    font-family: 'Orbitron', monospace;
-    font-size: 11px;
-    font-weight: 700;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
-    color: var(--muted);
-  }
-
-  .rank-badge.r1 { background: rgba(251,191,36,0.15); border-color: rgba(251,191,36,0.4); color: var(--gold); }
-  .rank-badge.r2 { background: rgba(148,163,184,0.15); border-color: rgba(148,163,184,0.4); color: var(--silver); }
-  .rank-badge.r3 { background: rgba(205,124,69,0.15); border-color: rgba(205,124,69,0.4); color: var(--bronze); }
-
-  /* SPECIAL ROWS */
-  tr.highlight-creator td { background: rgba(139,92,246,0.06); }
-  tr.highlight-creator td:last-child { }
-
-  .creator-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: linear-gradient(90deg, rgba(139,92,246,0.2), rgba(59,130,246,0.2));
-    border: 1px solid rgba(139,92,246,0.4);
-    border-radius: 100px;
-    padding: 2px 8px;
-    font-size: 10px;
-    font-weight: 600;
-    color: #a78bfa;
-    margin-left: 8px;
-    letter-spacing: 0.5px;
-    vertical-align: middle;
-  }
-
-  /* SCORE PILLS */
-  .score-pill {
-    display: inline-block;
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    font-weight: 500;
-    padding: 3px 8px;
-    border-radius: 6px;
-    white-space: nowrap;
-  }
-
-  .grade-istimewa { background: rgba(251,191,36,0.15); color: var(--gold); border: 1px solid rgba(251,191,36,0.3); }
-  .grade-baik { background: rgba(16,185,129,0.1); color: #34d399; border: 1px solid rgba(16,185,129,0.2); }
-  .grade-memadai { background: rgba(59,130,246,0.1); color: #93c5fd; border: 1px solid rgba(59,130,246,0.2); }
-  .grade-kurang { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
-
-  /* TOTAL SCORE BAR */
-  .total-cell {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    align-items: flex-end;
-  }
-
-  .total-val {
-    font-family: 'Orbitron', monospace;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text);
-  }
-
-  .total-bar-bg {
-    width: 80px;
-    height: 3px;
-    background: rgba(255,255,255,0.06);
-    border-radius: 100px;
-    overflow: hidden;
-  }
-
-  .total-bar {
-    height: 100%;
-    border-radius: 100px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-  }
-
-  /* NAMA CELL */
-  .nama-cell { font-weight: 500; color: var(--text); font-size: 13px; }
-
-  /* NO RESULTS */
-  .no-result {
-    text-align: center;
-    padding: 60px 24px;
-    color: var(--muted);
-  }
-
-  .no-result svg { width: 48px; height: 48px; margin: 0 auto 16px; display: block; opacity: 0.3; }
-  .no-result p { font-size: 14px; }
-
-  /* FOOTER */
-  footer {
-    position: relative;
-    z-index: 10;
-    background: var(--bg2);
-    border-top: 1px solid var(--border);
-    padding: 40px 24px 32px;
-    text-align: center;
-  }
-
-  .footer-inner { max-width: 600px; margin: 0 auto; }
-
-  .footer-title {
-    font-family: 'Orbitron', monospace;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 20px;
-  }
-
-  .social-links {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    margin-bottom: 28px;
-    flex-wrap: wrap;
-  }
-
-  .social-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 24px;
-    border-radius: 12px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 13px;
-    transition: all 0.2s;
-    border: 1px solid transparent;
-  }
-
-  .social-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
-
-  .btn-ig {
-    background: linear-gradient(135deg, rgba(225,48,108,0.15), rgba(254,95,1,0.15), rgba(193,53,132,0.15));
-    border-color: rgba(225,48,108,0.3);
-    color: #f9a8d4;
-  }
-
-  .btn-ig:hover {
-    background: linear-gradient(135deg, rgba(225,48,108,0.25), rgba(254,95,1,0.25), rgba(193,53,132,0.25));
-    border-color: rgba(225,48,108,0.6);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(225,48,108,0.15);
-  }
-
-  .btn-tiktok {
-    background: rgba(0,0,0,0.4);
-    border-color: rgba(255,255,255,0.1);
-    color: var(--text);
-  }
-
-  .btn-tiktok:hover {
-    background: rgba(255,255,255,0.06);
-    border-color: rgba(255,255,255,0.25);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-  }
-
-  .credits-box {
-    background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(59,130,246,0.08));
-    border: 1px solid rgba(139,92,246,0.2);
-    border-radius: 12px;
-    padding: 16px 24px;
-    margin-bottom: 16px;
-  }
-
-  .credits-box p { font-size: 13px; color: var(--muted); line-height: 1.7; }
-  .credits-box strong { color: #a78bfa; }
-
-  .footer-copy { font-size: 11px; color: var(--muted); opacity: 0.5; }
-
-  /* MOBILE RESPONSIVENESS */
-  @media (max-width: 640px) {
-    header { padding: 32px 16px 24px; }
-    h1 { font-size: 22px; }
-    .stats-row { gap: 10px; }
-    .stat-pill { padding: 7px 12px; }
-    .stat-pill .val { font-size: 15px; }
-    .stat-pill .lbl { font-size: 10px; }
-
-    main { padding: 20px 10px 60px; }
-
-    th, td { padding: 10px 8px; }
-
-    .total-bar-bg { width: 50px; }
-    .nama-cell { font-size: 12px; }
-    .score-pill { font-size: 10px; padding: 3px 6px; }
-    .sort-btn span { display: none; }
-    .sort-btn { padding: 12px 14px; }
-    .creator-tag { display: none; }
-    .rank-badge { width: 26px; height: 26px; font-size: 10px; }
-  }
-
-  @media (max-width: 400px) {
-    th, td { padding: 9px 6px; }
-    .nama-cell { font-size: 11px; }
-    .score-pill { font-size: 9px; padding: 2px 5px; }
-    th:first-child { width: 36px; }
-  }
-
-  /* HIGHLIGHT SEARCH */
-  mark {
-    background: rgba(251,191,36,0.3);
-    color: var(--gold);
-    border-radius: 2px;
-    padding: 0 1px;
-  }
-
-  /* SCROLL TO TOP */
-  #scrollTop {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    z-index: 100;
-    background: var(--accent);
-    color: white;
-    border: none;
-    border-radius: 12px;
-    width: 44px;
-    height: 44px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transform: translateY(10px);
-    transition: all 0.2s;
-    box-shadow: 0 4px 20px rgba(59,130,246,0.4);
-  }
-
-  #scrollTop.visible { opacity: 1; transform: translateY(0); }
-  #scrollTop:hover { background: #2563eb; }
-  #scrollTop svg { width: 18px; height: 18px; }
-
-  /* POPUP OVERLAY */
-  #popupOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    background: rgba(0,0,0,0.75);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    animation: fadeInBg 0.4s ease;
-  }
-
-  @keyframes fadeInBg {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  #popupBox {
-    background: var(--bg2);
-    border: 1px solid rgba(139,92,246,0.3);
-    border-radius: 24px;
-    padding: 36px 28px 28px;
-    max-width: 420px;
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 0 60px rgba(139,92,246,0.2), 0 24px 80px rgba(0,0,0,0.5);
-    animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
-    position: relative;
-    overflow: hidden;
-  }
-
-  #popupBox::before {
-    content: '';
-    position: absolute;
-    top: -60px; left: 50%;
-    transform: translateX(-50%);
-    width: 200px; height: 200px;
-    background: radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  @keyframes popIn {
-    from { opacity: 0; transform: scale(0.85) translateY(20px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  .popup-emoji {
-    font-size: 48px;
-    margin-bottom: 12px;
-    display: block;
-    animation: bounce 1.5s ease infinite;
-  }
-
-  @keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
-  }
-
-  .popup-title {
-    font-family: 'Orbitron', monospace;
-    font-size: 18px;
-    font-weight: 900;
-    background: linear-gradient(135deg, #e2e8f0, #a78bfa);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    margin-bottom: 8px;
-  }
-
-  .popup-desc {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.6;
-    margin-bottom: 24px;
-  }
-
-  .popup-desc strong { color: var(--text); }
-
-  .popup-socials {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-
-  .popup-social-btn {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 20px;
-    border-radius: 14px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 14px;
-    transition: all 0.2s;
-    border: 1px solid transparent;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .popup-social-btn::after {
-    content: '↗';
-    position: absolute;
-    right: 16px;
-    font-size: 14px;
-    opacity: 0.6;
-  }
-
-  .popup-social-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
-
-  .popup-btn-ig {
-    background: linear-gradient(135deg, rgba(225,48,108,0.18), rgba(254,95,1,0.18), rgba(193,53,132,0.18));
-    border-color: rgba(225,48,108,0.35);
-    color: #fda4af;
-  }
-
-  .popup-btn-ig:hover {
-    background: linear-gradient(135deg, rgba(225,48,108,0.3), rgba(254,95,1,0.3), rgba(193,53,132,0.3));
-    border-color: rgba(225,48,108,0.7);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 28px rgba(225,48,108,0.2);
-  }
-
-  .popup-btn-tiktok {
-    background: rgba(255,255,255,0.04);
-    border-color: rgba(255,255,255,0.12);
-    color: var(--text);
-  }
-
-  .popup-btn-tiktok:hover {
-    background: rgba(255,255,255,0.08);
-    border-color: rgba(255,255,255,0.3);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 28px rgba(0,0,0,0.3);
-  }
-
-  .popup-close-btn {
-    background: none;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--muted);
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 13px;
-    padding: 10px 24px;
-    cursor: pointer;
-    width: 100%;
-    transition: all 0.2s;
-  }
-
-  .popup-close-btn:hover {
-    border-color: rgba(255,255,255,0.2);
-    color: var(--text);
-    background: rgba(255,255,255,0.04);
-  }
-
-  .popup-overlay-exit {
-    animation: fadeOutBg 0.3s ease forwards;
-  }
-
-  .popup-overlay-exit #popupBox {
-    animation: popOut 0.3s ease forwards;
-  }
-
-  @keyframes fadeOutBg {
-    to { opacity: 0; }
-  }
-
-  @keyframes popOut {
-    to { opacity: 0; transform: scale(0.9) translateY(10px); }
-  }
+:root{
+  --paper:#fdf8ec; --ink:#2b2b2b; --muted:#5a5a5a; --rule:#c9dcee; --margin:#f0a3a3;
+  --hy:#fff176; --hp:#ffb3c7; --hb:#a5d8ff; --hg:#b5ead7; --ho:#ffd6a5; --hl:#dcc6ff;
+  --wob:255px 15px 225px 15px/15px 225px 15px 255px;
+  --wob2:15px 225px 15px 255px/255px 15px 225px 15px;
+  --line:2.5px solid var(--ink);
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --paper:#26352f; --ink:#f3f0e6; --muted:#cfd6cf; --rule:#34473f; --margin:#7a5a5a; }
+}
+:root[data-theme="dark"]{ --paper:#26352f; --ink:#f3f0e6; --muted:#cfd6cf; --rule:#34473f; --margin:#7a5a5a; }
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Patrick Hand','Comic Sans MS',cursive; font-size:18px; color:var(--ink); min-height:100vh; overflow-x:hidden;
+  background-color:var(--paper);
+  background-image:linear-gradient(90deg,transparent 47px,var(--margin) 47px,var(--margin) 49px,transparent 49px),
+    repeating-linear-gradient(var(--paper) 0,var(--paper) 31px,var(--rule) 31px,var(--rule) 32px);
+  background-attachment:local;
+}
+:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+
+header{padding:40px 16px 26px 60px;text-align:center}
+.badge{
+  display:inline-block;background:var(--hy);color:#2b2b2b;border:var(--line);border-radius:var(--wob);
+  font-size:20px;padding:4px 20px;transform:rotate(-3deg);margin-bottom:16px;
+}
+h1{
+  font-family:'Caveat',cursive;font-weight:700;font-size:clamp(50px,11vw,110px);line-height:.9;margin-bottom:14px;
+  text-decoration:underline wavy var(--hp) 4px;text-underline-offset:10px;transform:rotate(-1deg);
+}
+.subtitle{font-size:20px;color:var(--muted);max-width:520px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;max-width:860px;margin:34px auto 0}
+.stat{position:relative;border:var(--line);padding:16px 8px 12px;color:#2b2b2b;border-radius:var(--wob2);box-shadow:3px 4px 0 rgba(0,0,0,.18)}
+.stat::before{content:"";position:absolute;top:-12px;left:50%;width:56px;height:20px;margin-left:-28px;background:rgba(255,255,255,.7);border:1.5px solid rgba(0,0,0,.25);transform:rotate(-4deg)}
+.stat:nth-child(1){background:var(--hb);transform:rotate(-2deg)}
+.stat:nth-child(2){background:var(--hg);transform:rotate(1.5deg)}
+.stat:nth-child(3){background:var(--hy);transform:rotate(-1deg)}
+.stat:nth-child(4){background:var(--hp);transform:rotate(2deg)}
+.stat b{display:block;font-family:'Caveat',cursive;font-size:clamp(34px,6vw,50px);line-height:1}
+.stat span{font-size:16px}
+
+main{max-width:1000px;margin:0 auto;padding:14px 14px 70px 60px}
+.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
+#searchInput{
+  flex:1;min-width:200px;font:inherit;font-size:18px;color:#2b2b2b;background:#fffdf4;
+  border:var(--line);border-radius:var(--wob);padding:11px 18px;
+}
+#searchInput::placeholder{color:#777}
+#searchInput:focus{outline:none;background:#fff9c4;border-style:dashed}
+.btn{
+  font:inherit;color:#2b2b2b;background:var(--hl);border:var(--line);border-radius:var(--wob2);
+  padding:10px 20px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.25);
+}
+.btn:hover{background:var(--ho);transform:rotate(-1.5deg)}
+.btn:active{box-shadow:0 0 0 transparent;transform:translate(3px,3px)}
+.count{font-size:18px;color:var(--muted);text-decoration:underline dashed 2px;text-underline-offset:5px}
+
+.table-wrap{background:rgba(255,253,244,.92);color:#2b2b2b;border:var(--line);border-radius:var(--wob);overflow-x:auto;box-shadow:5px 6px 0 rgba(0,0,0,.2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .table-wrap{background:rgba(20,30,26,.85);color:var(--ink)}}
+:root[data-theme="dark"] .table-wrap{background:rgba(20,30,26,.85);color:var(--ink)}
+table{width:100%;border-collapse:collapse;min-width:520px}
+thead{border-bottom:3px double var(--ink)}
+th{padding:14px 12px;text-align:left;font-family:'Caveat',cursive;font-weight:700;font-size:26px}
+th:first-child,td:first-child{text-align:center;width:66px}
+th.r,td.r{text-align:right}
+tbody tr{border-bottom:2px dashed var(--muted)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,241,118,.45)}
+tbody tr.me{background:rgba(220,198,255,.5)}
+td{padding:10px 12px;vertical-align:middle}
+.nama{font-size:19px}
+
+.rank{
+  display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
+  border:var(--line);border-radius:50% 45% 52% 48%/48% 52% 45% 50%;font-family:'Caveat',cursive;font-size:24px;font-weight:700;color:inherit
+}
+.rank.r1{background:var(--hy);color:#2b2b2b;transform:rotate(-6deg)}
+.rank.r2{background:var(--hb);color:#2b2b2b;transform:rotate(4deg)}
+.rank.r3{background:var(--ho);color:#2b2b2b;transform:rotate(-3deg)}
+
+.chip{display:inline-block;color:#2b2b2b;padding:0 10px;min-width:64px;text-align:center;border-radius:6px 14px 8px 16px/14px 8px 16px 6px;transform:rotate(-1deg)}
+.g-B{background:var(--hg)} .g-M{background:var(--hy)} .g-K{background:var(--hp)}
+
+.total{font-family:'Caveat',cursive;font-size:28px;font-weight:700;line-height:1}
+.bar{height:11px;border:2px solid currentColor;border-radius:8px 3px 9px 3px;margin:4px 0 0 auto;width:90px;overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--hb) 0 4px,#5aa9ea 4px 6px)}
+.tag{display:inline-block;background:var(--hl);color:#2b2b2b;font-size:14px;padding:0 8px;margin-left:8px;border:2px solid #2b2b2b;border-radius:var(--wob);transform:rotate(-4deg);vertical-align:middle}
+mark{background:var(--hy);color:#2b2b2b;padding:0 2px;border-radius:4px}
+.none{display:none;text-align:center;padding:46px 20px;font-size:22px}
+
+footer{padding:34px 16px calc(28px + env(safe-area-inset-bottom,0px)) 60px;text-align:center;border-top:3px dashed var(--ink)}
+.fi{max-width:620px;margin:0 auto}
+.ft{font-family:'Caveat',cursive;font-size:38px;font-weight:700;margin-bottom:14px}
+.links{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+.link{
+  display:inline-flex;align-items:center;text-decoration:none;color:#2b2b2b;background:var(--hb);
+  border:var(--line);border-radius:var(--wob);padding:9px 22px;box-shadow:3px 3px 0 rgba(0,0,0,.25)
+}
+.link:nth-child(2){background:var(--hp);border-radius:var(--wob2)}
+.link:hover{transform:rotate(-2deg) scale(1.03)}
+.credit{background:#fffdf4;color:#2b2b2b;border:var(--line);border-radius:var(--wob2);padding:14px 18px;margin-bottom:14px;line-height:1.5}
+.copy{font-size:15px;color:var(--muted)}
+
+#toTop{
+  position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:50px;height:50px;
+  background:var(--hg);color:#2b2b2b;border:var(--line);border-radius:50% 46% 52% 48%;font-size:26px;cursor:pointer;display:none;
+  box-shadow:3px 3px 0 rgba(0,0,0,.25)
+}
+#toTop.show{display:block}
+
+#popup{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#popupBox{
+  position:relative;background:var(--hy);color:#2b2b2b;border:var(--line);border-radius:var(--wob2);
+  max-width:400px;width:100%;padding:34px 24px 22px;text-align:center;box-shadow:6px 8px 0 rgba(0,0,0,.35);
+  transform:rotate(-1.5deg);animation:pop .4s ease-out
+}
+#popupBox::before{content:"";position:absolute;top:-14px;left:50%;width:80px;height:26px;margin-left:-40px;background:rgba(255,255,255,.75);border:1.5px solid rgba(0,0,0,.25);transform:rotate(3deg)}
+@keyframes pop{from{transform:rotate(-8deg) scale(.85);opacity:0}to{transform:rotate(-1.5deg);opacity:1}}
+.pt{font-family:'Caveat',cursive;font-size:42px;font-weight:700;line-height:1;margin-bottom:10px}
+.pd{line-height:1.4;margin-bottom:18px}
+.pl{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.pl .link{justify-content:center}
+.close{width:100%;font:inherit;background:transparent;color:#2b2b2b;border:2.5px dashed #2b2b2b;border-radius:var(--wob);padding:9px;cursor:pointer}
+.close:hover{background:#2b2b2b;color:#fff9c4}
+
+@media (max-width:640px){
+  body{background-image:linear-gradient(90deg,transparent 21px,var(--margin) 21px,var(--margin) 23px,transparent 23px),repeating-linear-gradient(var(--paper) 0,var(--paper) 31px,var(--rule) 31px,var(--rule) 32px)}
+  header{padding:32px 10px 22px 34px} main{padding:10px 8px 60px 32px} footer{padding-left:34px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  td,th{padding:8px 6px} th{font-size:22px}
+  .tag{display:none} .btn span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- POPUP FOLLOW SOSMED -->
-<div id="popupOverlay">
-  <div id="popupBox">
-    <span class="popup-emoji">👋</span>
-    <div class="popup-title">Hei, Sebelum Lanjut!</div>
-    <p class="popup-desc">Website leaderboard ini dibuat oleh <strong>M. Aziz Jaya</strong> (Kelas 9A).<br>Yuk support dengan follow sosial medianya! 🙏</p>
-    <div class="popup-socials">
-      <a href="https://www.instagram.com/axis_pp_ra/" target="_blank" rel="noopener" class="popup-social-btn popup-btn-ig">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-        </svg>
-        Follow Instagram · @axis_pp_ra
-      </a>
-      <a href="https://www.tiktok.com/@axisbutnot" target="_blank" rel="noopener" class="popup-social-btn popup-btn-tiktok">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.29 6.29 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.67a8.17 8.17 0 004.78 1.52V6.74a4.85 4.85 0 01-1.01-.05z"/>
-        </svg>
-        Follow TikTok · @axisbutnot
-      </a>
+<div id="popup">
+  <div id="popupBox" role="dialog" aria-modal="true" aria-labelledby="pt">
+    <div class="pt" id="pt">Hei, sebelum lanjut!</div>
+    <p class="pd">Website leaderboard ini dibuat oleh <b>M. Aziz Jaya</b> (Kelas 9A).<br>Yuk dukung dengan follow media sosialnya.</p>
+    <div class="pl">
+      <a class="link ig" href="https://www.instagram.com/axis_pp_ra/" target="_blank" rel="noopener">Instagram @axis_pp_ra</a>
+      <a class="link tt" href="https://www.tiktok.com/@axisbutnot" target="_blank" rel="noopener">TikTok @axisbutnot</a>
     </div>
-    <button class="popup-close-btn" onclick="closePopup()">Lanjut ke Leaderboard →</button>
+    <button class="close" onclick="closePopup()">Lanjut ke leaderboard</button>
   </div>
 </div>
 
 <header>
-  <div class="header-badge">📊 Hasil TKA 2025</div>
-  <h1>LEADERBOARD<br>NILAI TKA</h1>
-  <p class="subtitle">Matematika &amp; Bahasa Indonesia · Diurutkan dari Terbesar ke Terkecil</p>
-  <div class="stats-row">
-    <div class="stat-pill">
-      <div class="val" id="statTotal">–</div>
-      <div class="lbl">Total Siswa</div>
-    </div>
-    <div class="stat-pill">
-      <div class="val" id="statAvg">–</div>
-      <div class="lbl">Rata-rata Total</div>
-    </div>
-    <div class="stat-pill">
-      <div class="val" id="statTop">–</div>
-      <div class="lbl">Nilai Tertinggi</div>
-    </div>
-    <div class="stat-pill">
-      <div class="val" id="statLow">–</div>
-      <div class="lbl">Nilai Terendah</div>
-    </div>
+  <div class="badge">Hasil TKA 2025</div>
+  <h1>Leaderboard<br>Nilai TKA</h1>
+  <p class="subtitle">Matematika dan Bahasa Indonesia, diurutkan dari terbesar ke terkecil.</p>
+  <div class="stats">
+    <div class="stat"><b id="sTotal">–</b><span>Total siswa</span></div>
+    <div class="stat"><b id="sAvg">–</b><span>Rata-rata total</span></div>
+    <div class="stat"><b id="sTop">–</b><span>Nilai tertinggi</span></div>
+    <div class="stat"><b id="sLow">–</b><span>Nilai terendah</span></div>
   </div>
 </header>
 
 <main>
   <div class="controls">
-    <div class="search-wrap">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-      </svg>
-      <input type="text" id="searchInput" placeholder="Cari nama siswa..." autocomplete="off">
-    </div>
-    <button class="sort-btn" id="sortBtn" onclick="toggleSort()">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/>
-      </svg>
-      <span id="sortLabel">Terbesar → Terkecil</span>
-    </button>
-    <div class="result-count" id="resultCount"></div>
+    <input type="text" id="searchInput" placeholder="Cari nama siswa…" autocomplete="off" aria-label="Cari nama siswa">
+    <button class="btn" id="sortBtn" onclick="toggleSort()">⇅ <span id="sortLabel">Terbesar → Terkecil</span></button>
+    <div class="count" id="count"></div>
   </div>
 
   <div class="table-wrap">
     <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Nama Siswa</th>
-          <th>Matematika</th>
-          <th>Bhs. Indonesia</th>
-          <th class="num-col">Total</th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
+      <thead><tr><th>#</th><th>Nama siswa</th><th>Matematika</th><th>Bhs. Indonesia</th><th class="r">Total</th></tr></thead>
+      <tbody id="tbody"></tbody>
     </table>
-    <div class="no-result" id="noResult" style="display:none">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-      </svg>
-      <p>Nama siswa tidak ditemukan.<br>Coba kata kunci yang berbeda.</p>
-    </div>
+    <div class="none" id="none">Nama siswa tidak ditemukan. Coba kata kunci lain.</div>
   </div>
 </main>
 
 <footer>
-  <div class="footer-inner">
-    <div class="footer-title">Follow Media Sosial</div>
-    <div class="social-links">
-      <a href="https://www.instagram.com/axis_pp_ra/" target="_blank" rel="noopener" class="social-btn btn-ig">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-        </svg>
-        @axis_pp_ra
-      </a>
-      <a href="https://www.tiktok.com/@axisbutnot" target="_blank" rel="noopener" class="social-btn btn-tiktok">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.29 6.29 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.67a8.17 8.17 0 004.78 1.52V6.74a4.85 4.85 0 01-1.01-.05z"/>
-        </svg>
-        @axisbutnot
-      </a>
+  <div class="fi">
+    <div class="ft">Follow media sosial</div>
+    <div class="links">
+      <a class="link" href="https://www.instagram.com/axis_pp_ra/" target="_blank" rel="noopener">Instagram @axis_pp_ra</a>
+      <a class="link" href="https://www.tiktok.com/@axisbutnot" target="_blank" rel="noopener">TikTok @axisbutnot</a>
     </div>
-    <div class="credits-box">
-      <p>Website ini dibuat oleh <strong>M. Aziz Jaya</strong> — Kelas <strong>9A</strong><br>
-      Data nilai TKA Matematika &amp; Bahasa Indonesia</p>
-    </div>
-    <p class="footer-copy">© 2025 · Leaderboard Nilai TKA</p>
+    <div class="credit">Website ini dibuat oleh <b>M. Aziz Jaya</b>, Kelas <b>9A</b><br>Data nilai TKA Matematika dan Bahasa Indonesia</div>
+    <p class="copy">© 2025 Leaderboard Nilai TKA</p>
   </div>
 </footer>
 
-<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Kembali ke atas">
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-    <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
-  </svg>
-</button>
+<button id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Kembali ke atas">↑</button>
 
 <script>
-const raw = [
-  {nama:"BILQISYAH SHILVANA DEVY",mtk:"30.00",bind:"66.67",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"YUSUF AL - BARA",mtk:"23.33",bind:"50.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"Revan Raka Pratama",mtk:"26.67",bind:"36.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"NATA NADYA",mtk:"43.33",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"CHERYL CANTIKA AYU",mtk:"23.33",bind:"70.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"ERGIAN ALPARES",mtk:"26.67",bind:"46.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"FISCA MAYSA PUTRI",mtk:"43.33",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NOVITA ARIYANTI",mtk:"46.67",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ZAHRA ADELIA",mtk:"23.33",bind:"70.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"Ferdinan Alif",mtk:"43.33",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"MUHAMAD FAREL PRATAMA",mtk:"40.00",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"AISHA NUR SALSABILA",mtk:"36.67",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"Ayu Chandra Meisa",mtk:"46.67",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"RAISSA CALYA AURELLIA",mtk:"33.33",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Aftabil El Fathi Anggoro",mtk:"46.67",bind:"86.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"ARELL JALENSKA WIJAYA",mtk:"30.00",bind:"53.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"GIANDRA SERUNTING AZ ZAHRA",mtk:"53.33",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"MALLDI ALVIAN",mtk:"50.00",bind:"86.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"RAFA JAYA PRAKOSO",mtk:"36.67",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Novita Sari",mtk:"40.00",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"AZRA AURA KIRANA",mtk:"40.00",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"SAFIRA TIKA KHAIRUNNISA",mtk:"36.67",bind:"86.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"MUHAMAD ILHAM MAULANA",mtk:"26.67",bind:"53.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"MOHAMAD OKTA ABIZAR",mtk:"30.00",bind:"66.67",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"DINDA ZASKIA PUTRI",mtk:"40.00",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"FAJAR MUHAMAD RISKI",mtk:"43.33",bind:"26.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"NAIRIN NUR ALIF VIA",mtk:"53.33",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"CANTIKA TIARA HAQ",mtk:"30.00",bind:"50.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"MUHAMAD IQBAL",mtk:"46.67",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"MARINA ULA AKZIA",mtk:"33.33",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"AFIFA SAHIRA",mtk:"40.00",bind:"36.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Irfan Zaki Almer",mtk:"20.00",bind:"70.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"RYLHAM ERPANDI",mtk:"43.33",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"KELVIN ALVIANO",mtk:"33.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"KAKA ANDIKA PRATAMA",mtk:"33.33",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"YULIA LARASATI",mtk:"50.00",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"RAIHAN HAFIST AL MAZID",mtk:"26.67",bind:"33.33",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"MUHAMMAD FADZAN MAULANA",mtk:"50.00",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Azka Nazmi Hafiz",mtk:"33.33",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"ADZKIAH NARA NIKEYSHA",mtk:"36.67",bind:"83.33",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"ARSYA BIMA GHAFARA",mtk:"40.00",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"SURYANI NUR ARIFAH",mtk:"53.33",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"KANIYA SENJA SAFHIRA",mtk:"43.33",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"WULAN JESIKA RIZKI PRATAMA",mtk:"40.00",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"KHALISHA ZAHRA RIYADI",mtk:"40.00",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Evano Putra Pratama",mtk:"36.67",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"DEVA AULIA PUTRI",mtk:"43.33",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Raffa Ardian",mtk:"56.67",bind:"63.33",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"BEZITA BIMBING DJOFARI",mtk:"50.00",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"DEWI AYU SAFITRI",mtk:"46.67",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"MUHAMAD ARIF DISKA FAHREZI",mtk:"43.33",bind:"86.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"NAYRA DANDIA AYSIVA",mtk:"56.67",bind:"86.67",gMtk:"Baik",gBind:"Baik"},
-  {nama:"DAFFA ARYADINATA",mtk:"60.00",bind:"50.00",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"Muhammad Bintang Al - Arsy",mtk:"43.33",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"KHANAYA ZASKIYA ALZAHRA",mtk:"43.33",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Naufal Alghiffari",mtk:"26.67",bind:"36.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"Lutfi Hanifah Arum Sari",mtk:"36.67",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Muhammad Fahreza Prayogi",mtk:"60.00",bind:"80.00",gMtk:"Baik",gBind:"Baik"},
-  {nama:"ZAHWA EKA SAFITRI",mtk:"40.00",bind:"43.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"CLARISSA PUTRI AURELLA",mtk:"30.00",bind:"80.00",gMtk:"Kurang",gBind:"Baik"},
-  {nama:"SYAQIRA SYIVA ANNAZWA",mtk:"46.67",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"REVAN ADI NATA",mtk:"53.33",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"BA'ADILLA SAFITRI",mtk:"56.67",bind:"70.00",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"MAUDY FEBLIA",mtk:"50.00",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"ARMAN ADIRA",mtk:"43.33",bind:"43.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"KURNIA RAHMA DHANI",mtk:"56.67",bind:"76.67",gMtk:"Baik",gBind:"Baik"},
-  {nama:"CLARA FIRDA OTISTA",mtk:"40.00",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"HANI VIRESTA",mtk:"63.33",bind:"86.67",gMtk:"Baik",gBind:"Baik"},
-  {nama:"MUHAMMAD TEGAR DWI ARDIAN",mtk:"36.67",bind:"90.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"NISA AISA AFRILIA",mtk:"43.33",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NARAYA SAFIRA AL KHALIFI",mtk:"36.67",bind:"86.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"DWI ANISA FEBRIANI",mtk:"30.00",bind:"70.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"ERDI RAMADHANI",mtk:"46.67",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"CHAYSAR DEWA ALFAIRUS AKBAR",mtk:"36.67",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"RADITIAN SURYA PRATAMA",mtk:"43.33",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"FIQRY FERNANDA",mtk:"33.33",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"SHIFANA NOER KHOTIFAH",mtk:"36.67",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"ALFARID RIYANDI",mtk:"26.67",bind:"63.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"NEHA SALSA PUTRI",mtk:"56.67",bind:"56.67",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"MU'AMMAR FARRAS WASI",mtk:"46.67",bind:"83.33",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"INTAN DWI HERMALIZA",mtk:"30.00",bind:"70.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"Muhammad Kenza Raditya",mtk:"30.00",bind:"63.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"Calista Anindita",mtk:"50.00",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"REYHAN ARYA PRATAMA",mtk:"60.00",bind:"76.67",gMtk:"Baik",gBind:"Baik"},
-  {nama:"Nadya Callysta",mtk:"40.00",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"RAHMA HAFIZHA PUTRI",mtk:"36.67",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"M. Ridho Duha Fajri Yandra",mtk:"26.67",bind:"53.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"Dzakiyyah Kanaya Putri",mtk:"40.00",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"Insyani Nurhasanah",mtk:"50.00",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"AHMAD RAFIT USTADI",mtk:"36.67",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"ADINDA NUR AISYAH",mtk:"33.33",bind:"20.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Enda Timanta Bukit",mtk:"46.67",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ASHYFFA PRIMADHANI",mtk:"50.00",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"GHANI KRISNANDO",mtk:"46.67",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Iqbal Khoiru Ramadan",mtk:"30.00",bind:"63.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"AURELIA RAHMALA PUTRI",mtk:"33.33",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"FANNYZA AGNESYA",mtk:"36.67",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ALVIN SINAR ROSY",mtk:"33.33",bind:"33.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Damar Setiawan",mtk:"36.67",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ANDINI SESILIA",mtk:"50.00",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"REKA DEVIAN RAHMA",mtk:"36.67",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"CLARA CHELSYA NUNANG",mtk:"33.33",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"RAHESA SEPTIAN",mtk:"46.67",bind:"83.33",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"SARAH QUEENSHA ZAHIRAH",mtk:"60.00",bind:"56.67",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"AVATAR BILAL ABRAR",mtk:"40.00",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"AMANDA INGKA SILFIANA",mtk:"33.33",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"CHIKA NADIA BALKIS",mtk:"33.33",bind:"43.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"MUHAMMAD SAHRUL HAMZAH",mtk:"46.67",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"GENTA SAPUTRA WIJAYA",mtk:"30.00",bind:"40.00",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"DIKA RAMADHONI",mtk:"46.67",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"REFI SEPTA SAPUTRA",mtk:"26.67",bind:"73.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"CAHAYA AMELIA PUTRI",mtk:"20.00",bind:"46.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"SYACKE NAVEEZA SANDIA",mtk:"33.33",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"SILVIA RINDI YANI",mtk:"43.33",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"NADIA PUTRI NUR PRATAMA",mtk:"30.00",bind:"63.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"ARJUNA NAUFAL SYAHREZA",mtk:"23.33",bind:"30.00",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"NOFAL BAAHIR",mtk:"26.67",bind:"43.33",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"DESPA NUR'AINI",mtk:"46.67",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"M. FAHRI FADILLA",mtk:"26.67",bind:"40.00",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"M. ALYFIAN HAFIF",mtk:"20.00",bind:"73.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"Rizky Zulian Saputra",mtk:"36.67",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"BUNGA ALLYA",mtk:"40.00",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"FADHIL RAYYA WIJAYA",mtk:"30.00",bind:"73.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"MUHAMMAD NAUFAL FIRMADANA",mtk:"43.33",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"GHANI NUGRAHA",mtk:"46.67",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"Azizah Keysha Fani",mtk:"40.00",bind:"43.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"HAMIRA ZALYA SAPUTRI",mtk:"43.33",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Cahya Sapitri",mtk:"36.67",bind:"33.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"TANZILA FASTABAQISY MAFAAZA",mtk:"40.00",bind:"43.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"AYU PUJI NING LESTARI",mtk:"56.67",bind:"73.33",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"FAULA HANU PRASASTI",mtk:"36.67",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"MUHAMMAD ASKHABUL KAFI",mtk:"36.67",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"RISQI QOIRUN NIDZAM",mtk:"40.00",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ARYA WIGUNA",mtk:"50.00",bind:"83.33",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"ERIK JANUARDA",mtk:"50.00",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"JESSICA RANA PUTRI",mtk:"23.33",bind:"60.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"KEYLA AURORA AINUN",mtk:"43.33",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Anindya Aurana Salsabila",mtk:"33.33",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"REYVAND BAHREN",mtk:"46.67",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"RIZKY BIMA BARSAKTI",mtk:"60.00",bind:"70.00",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"GENN CHESA RACKASIWI",mtk:"50.00",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Mutiara",mtk:"40.00",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ZEAN ZASKIA PANGESTU",mtk:"26.67",bind:"40.00",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"GISHEILLA KAUSABILAH",mtk:"56.67",bind:"70.00",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"CITRA MANZILLA",mtk:"53.33",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NAUFAL AZKA FADHILA",mtk:"50.00",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"ZAVIER NUR ATHALLAH RAISSA",mtk:"36.67",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"KAYZA PRABOWO",mtk:"56.67",bind:"46.67",gMtk:"Baik",gBind:"Kurang"},
-  {nama:"DIMAS PUTRA FARBI",mtk:"43.33",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"SAFA KHAIRIYA",mtk:"46.67",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ARDI WAHYU WICAKSONO",mtk:"56.67",bind:"80.00",gMtk:"Baik",gBind:"Baik"},
-  {nama:"SALSA NAYLA HENIARZAH",mtk:"30.00",bind:"73.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"ZAHRA ANNISSYIFA",mtk:"36.67",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"SUCI AULIA",mtk:"50.00",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"MUHAMMAD FADAIL OBAMA",mtk:"60.00",bind:"76.67",gMtk:"Baik",gBind:"Baik"},
-  {nama:"ARIEF FADILLAH GHOFAR",mtk:"60.00",bind:"60.00",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"Talita Quini Arifatunisa",mtk:"50.00",bind:"90.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"SASKIA RAINA HAFIZAH",mtk:"50.00",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"DHIKA ANORAGHA GAVICKY",mtk:"43.33",bind:"93.33",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"MERRY IRAWATI",mtk:"40.00",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"BIA ADICAL",mtk:"50.00",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"KAYLA RAHMA SAWITRI",mtk:"50.00",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"SHELA PARSA RINJANI",mtk:"73.33",bind:"86.67",gMtk:"Baik",gBind:"Baik"},
-  {nama:"M. AZIZ JAYA",mtk:"53.33",bind:"86.67",gMtk:"Memadai",gBind:"Baik",isCreator:true},
-  {nama:"Arkana El Fathi Anggoro",mtk:"46.67",bind:"80.00",gMtk:"Kurang",gBind:"Baik"},
-  {nama:"Ruri Deah Ayu Ramadhani",mtk:"43.33",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"VELDA DISA AZALIA",mtk:"36.67",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"RIZKY JAYA MAHENDRA",mtk:"36.67",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ANNISA KIRANA DEWI",mtk:"50.00",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"FIRDA ANNAURA SAHDA",mtk:"36.67",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"WILIAM ARYANDO PHINGKAREZO SIDABALOK",mtk:"63.33",bind:"66.67",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"Khaliz Naufal Arasikh",mtk:"53.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"CINTA VEGA PUTRI",mtk:"26.67",bind:"40.00",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"FANI FEBRIA CAHYA",mtk:"33.33",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Rafki Widya Nofansyah",mtk:"33.33",bind:"23.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"ANGGUN AFRIZA",mtk:"33.33",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Alfais Rizki Ramadhan",mtk:"53.33",bind:"33.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"MUHAMMAD ALBI RAHMADAN",mtk:"23.33",bind:"36.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"ANISA DWI AULIA",mtk:"56.67",bind:"53.33",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"MEILISA INDAH KUSUMA",mtk:"40.00",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"SYIFA ARIRA SUKMA",mtk:"36.67",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"ZELDA FITRIAN ARTISA",mtk:"40.00",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"MUHAMMAD ALE BIGUNA",mtk:"33.33",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"ZAKIYAH RAHARJO",mtk:"63.33",bind:"90.00",gMtk:"Baik",gBind:"Baik"},
-  {nama:"MUHAMMAD ARINDRA NANDANI",mtk:"36.67",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"OKTA NUR INDAH",mtk:"43.33",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Shifa Putri Qinantasya",mtk:"13.33",bind:"56.67",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"Fernando Aditama",mtk:"20.00",bind:"70.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"ALDI FERDIANSYAH",mtk:"26.67",bind:"40.00",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"ANGGI SEPTIANI",mtk:"36.67",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NICHOLAS",mtk:"43.33",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"JANUAR WAHYU WARDANA",mtk:"33.33",bind:"36.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"ASMARIA",mtk:"33.33",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NUR HASANAH",mtk:"33.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Nimas Alia Tantri",mtk:"43.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"CINTA REGINA PUTRI",mtk:"50.00",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ANIFA TANIA SAPUTRI",mtk:"30.00",bind:"40.00",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"AL FARIS AMIZAN HASYIM",mtk:"46.67",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NAURA DINAR AFIFAH",mtk:"40.00",bind:"36.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Natasya Kirana Larasati",mtk:"30.00",bind:"60.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"AQIVA ZACINDA",mtk:"46.67",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"QAEFYALD RAYZEL ZAMI",mtk:"43.33",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Dina Hasna Talita",mtk:"43.33",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Muhammad Kenzo Raditya",mtk:"36.67",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"DESTA PRAMUDITYA",mtk:"23.33",bind:"46.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"DWI HERNASYA FEBRIANA PUTRI",mtk:"46.67",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"REVAN IRWANSYAH",mtk:"33.33",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"FARIZKI ANANDA AMAN",mtk:"53.33",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"REHAN RAMDANI",mtk:"46.67",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"MELATI RAHMA ATIFA",mtk:"43.33",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Regan Damario",mtk:"36.67",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"PUTRI SALSABILA BACHRI",mtk:"30.00",bind:"26.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"FALISHA MAHIRA",mtk:"36.67",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"SAVIRA HANA",mtk:"43.33",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ISMU ADZAM DETRA KUSUMA",mtk:"53.33",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"RIVANA AZALIA",mtk:"40.00",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"FELISSA FETRICIA",mtk:"50.00",bind:"83.33",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"DHAIFA LATIFAH",mtk:"46.67",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"AZHAR ARLIANSYAH",mtk:"70.00",bind:"56.67",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"Muhammad Shaleh",mtk:"36.67",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Danang Dwi Saputra",mtk:"43.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"FIRMAN ZULYAN",mtk:"43.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ZIBRAN ANUGRAH",mtk:"53.33",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"KIRAN DIGTA PRATAMA",mtk:"33.33",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"ELLEN MUFIIDAH FAJRIYAH",mtk:"50.00",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"PRATAMA EDWIN SAPUTRA",mtk:"43.33",bind:"30.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"M.NOVAL LIANSYAH",mtk:"50.00",bind:"43.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"NABILA AMALIA",mtk:"40.00",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"CANTIKA DELLA SAPUTRI",mtk:"40.00",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NABILA DESKA FITALOKA",mtk:"36.67",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ELISA OLIVIA WIJAYA",mtk:"40.00",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"AFGAN BRILIYAN",mtk:"43.33",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"EZA SEPTU GIANTORO",mtk:"33.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"SABRINA NUR ANGRAINI",mtk:"40.00",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Muhammad Aldi Pratama",mtk:"30.00",bind:"50.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"SANTI SANJAYA",mtk:"33.33",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"SYARIVATU NADYA",mtk:"50.00",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Zaskia Maharani",mtk:"20.00",bind:"56.67",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"QORI DWI CAHYANI",mtk:"76.67",bind:"70.00",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"Muhammad Daffa",mtk:"36.67",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"AHMAD DICKO PRATAMA",mtk:"43.33",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"JANICE CHALISTA MELANDY",mtk:"43.33",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"MEISSYA HANNY ANGGIA",mtk:"40.00",bind:"43.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"RIZKI GALIH RAMADHAN",mtk:"23.33",bind:"63.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"ELSA SIFARA",mtk:"53.33",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"BENING ZHAFIRA HUSNA",mtk:"46.67",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"GRACEA CAHYA ENDITA",mtk:"36.67",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"M Aji Satria",mtk:"40.00",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"ADITIA FEBRIANTO",mtk:"46.67",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Nabila Riris Aulia",mtk:"36.67",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"MUHAMMAD ARYADIL PRATAMA",mtk:"46.67",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"KAYSA KAROMAH",mtk:"33.33",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"PANJI PRAYOGA",mtk:"56.67",bind:"50.00",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"Farel Ubad Ar Rizky",mtk:"36.67",bind:"90.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"DECHIKA RAHMA SABILLA",mtk:"53.33",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"RAYASHI WILDAYU",mtk:"63.33",bind:"66.67",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"REEY RAFAEL RAMADAN",mtk:"33.33",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"DZAKIYY AL KHAIRIY",mtk:"53.33",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Dendy Pratama",mtk:"26.67",bind:"30.00",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"SHAFA ANINDYA KIRANA",mtk:"50.00",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"RIZKI ARIANI",mtk:"33.33",bind:"86.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"ANISA TANIA SAPUTRI",mtk:"36.67",bind:"33.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"MUHAMAD AFDAN INDRAWAN",mtk:"33.33",bind:"26.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Rafhael Rizky Andika",mtk:"33.33",bind:"36.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"ASYFA NUR MAULIDAH",mtk:"50.00",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Tasya Vania Amanda",mtk:"50.00",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Muhammad Okan Alfarisi",mtk:"40.00",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"AZAM SAQARA",mtk:"36.67",bind:"36.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"AUDY WULAN SAPURI",mtk:"53.33",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"KESYA SABILA",mtk:"40.00",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"SHESA ANANDA RINDIANI",mtk:"30.00",bind:"46.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"QOLBI HAKIM MAULANA",mtk:"40.00",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ADIZAH APRILIANA",mtk:"40.00",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"MAHESSA PUTRA",mtk:"56.67",bind:"70.00",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"RANIA APRIYANTI",mtk:"50.00",bind:"43.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"IBNU RAKHA ANANTA",mtk:"43.33",bind:"100.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"MELISA AULIA PUTRI",mtk:"46.67",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"DEVA SERLIYANI",mtk:"46.67",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NATASYA HERNITA",mtk:"43.33",bind:"83.33",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"GEVANDER KHALIFA AFARO",mtk:"30.00",bind:"46.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"MUHAMMAD ZIDAN AL FAJAR",mtk:"40.00",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"MARSALITA KIRANA PUTRI",mtk:"43.33",bind:"83.33",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"Anggun Syafa Zakira",mtk:"36.67",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Keyla Salsabila",mtk:"36.67",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"REFFANO FERDINAND",mtk:"50.00",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"ARCO MELANDRI PRATAMA",mtk:"33.33",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"RISKI FREDIANSAH",mtk:"33.33",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"EVITA CINTA LAURA",mtk:"30.00",bind:"66.67",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"NAURA BINTANG AURELLIA",mtk:"50.00",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"DINDA RIFKA KHARISMA",mtk:"36.67",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"TB. REHAN . M. AL FATIH",mtk:"33.33",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"M. ILHAM YAHYA",mtk:"10.00",bind:"66.67",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"ROMI ZULLIYAN",mtk:"26.67",bind:"56.67",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"BELLA SAPUTRI",mtk:"33.33",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Raesah Ariyani",mtk:"30.00",bind:"70.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"CINTA LEONIKA",mtk:"43.33",bind:"83.33",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"CHEYSA ALYA SAFIRA",mtk:"46.67",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"KARISYA ARFIZA",mtk:"30.00",bind:"53.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"REYSA ALLIA PUTRI",mtk:"36.67",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"ALMER LUBAID RAGNAR SHAMASTHA",mtk:"40.00",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"FADHLI NOVANDRA SOPIAN",mtk:"53.33",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NADIRA CAHYA RAMADANI",mtk:"40.00",bind:"36.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"SALSABILA NAHESA ZAHRA",mtk:"33.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"PUTRA",mtk:"46.67",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Amaliah Endrianingrum",mtk:"43.33",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ANGELICA ISNE KHARISMA",mtk:"40.00",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Annisa Lutfiah",mtk:"36.67",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"YUDHA APTANA PRASASTA",mtk:"33.33",bind:"36.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"SIFA WULAN DARI",mtk:"23.33",bind:"83.33",gMtk:"Kurang",gBind:"Baik"},
-  {nama:"ATIKA MEILINDA",mtk:"30.00",bind:"76.67",gMtk:"Kurang",gBind:"Baik"},
-  {nama:"ADITYA KURNIAWAN",mtk:"43.33",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"CLARISSA EVELY DYNANDA",mtk:"46.67",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Nadine Misselyn Putri",mtk:"33.33",bind:"36.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"MUHAMAD FADLAN ALFARIZKY",mtk:"43.33",bind:"93.33",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"DAFFA FADILLA",mtk:"23.33",bind:"36.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"Fathir Fadilah Ibrahim",mtk:"30.00",bind:"63.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"ANDINI PUTRI FERISA",mtk:"40.00",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NAJWA ASYILA RACHMAN",mtk:"43.33",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Edricko Kenza Alvarukh",mtk:"50.00",bind:"73.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"HAYARA RIFA NAFIZA",mtk:"36.67",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"FARHAN ALMER DZAKY",mtk:"23.33",bind:"73.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"BISMA FRANANDA PUTRA",mtk:"30.00",bind:"46.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"GHADI AZZAM NABIHA",mtk:"43.33",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Muhamad Dika Saputra",mtk:"43.33",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"NIKITA ZEZA PUTRI APRIANT",mtk:"23.33",bind:"53.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"Cahya Dwie Maulind",mtk:"33.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Dinda Zahira Putri",mtk:"46.67",bind:"86.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"KIANTAMA ALFARABI",mtk:"46.67",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NUR AURA EKA PUTRI",mtk:"33.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"OKTAVIA INDAH SYAKILA",mtk:"26.67",bind:"56.67",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"WAFIQ AZIZAH AT TANIA",mtk:"43.33",bind:"70.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ULIMA NABILAH",mtk:"30.00",bind:"86.67",gMtk:"Kurang",gBind:"Baik"},
-  {nama:"Nurul fadila",mtk:"33.33",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"FARHAN MUKTI RAMADHANI",mtk:"33.33",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Zahira Aulia Ahzha",mtk:"30.00",bind:"33.33",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"OKTARIA WIJAYA PUTRI",mtk:"46.67",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ZAKY FARHAN",mtk:"20.00",bind:"73.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"KEYSHA PUTRI RAMADHANI",mtk:"36.67",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"NUR HAENY",mtk:"36.67",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"MAHDAVIKIA MESSIAS RILKE",mtk:"53.33",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"Erlangga Dias Saputra",mtk:"33.33",bind:"36.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Cinta Anisa Nur Asyifa",mtk:"46.67",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ALYA NAURA",mtk:"46.67",bind:"80.00",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"DEA AULIA",mtk:"40.00",bind:"76.67",gMtk:"Memadai",gBind:"Baik"},
-  {nama:"KARISA OKTAFIANI",mtk:"36.67",bind:"33.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"ZAHWA SYAQILLA 150cm nego",mtk:"80.00",bind:"86.67",gMtk:"Baik",gBind:"Baik"},
-  {nama:"SABRINA AULIA AZZAHRA",mtk:"30.00",bind:"50.00",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"NADIA MUTIARA RAMADHAN",mtk:"33.33",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ANGGER VICO WINATA",mtk:"36.67",bind:"36.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Araya Delicya Dirozy",mtk:"46.67",bind:"66.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"MUHAMMAD RISKY",mtk:"16.67",bind:"36.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"ANGGI RAMADHANI",mtk:"40.00",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"MOHAMMAD RIZKI",mtk:"43.33",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ADITIA FIRMANSYAH",mtk:"33.33",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"RAYFI AMAR TAMIMI",mtk:"36.67",bind:"33.33",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"SYAIFUL FAIZ",mtk:"33.33",bind:"36.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"NAZLA MIEVA NABILA",mtk:"26.67",bind:"63.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"CAHAYA ESA PUTRI",mtk:"43.33",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"M. KHADAFY",mtk:"53.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ANDI ARDIANSYAH",mtk:"30.00",bind:"53.33",gMtk:"Kurang",gBind:"Memadai"},
-  {nama:"NAFISA JAUZA AZZAHRA",mtk:"36.67",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"MIZHA CALVIN AZARYA",mtk:"76.67",bind:"83.33",gMtk:"Baik",gBind:"Baik"},
-  {nama:"PANGGIH RIZQY NOPRIYANSYAH",mtk:"60.00",bind:"60.00",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"Alfan Rizqi",mtk:"33.33",bind:"50.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NUR NABILA",mtk:"56.67",bind:"86.67",gMtk:"Baik",gBind:"Baik"},
-  {nama:"NAZWA ANANDITA",mtk:"56.67",bind:"66.67",gMtk:"Baik",gBind:"Memadai"},
-  {nama:"AGUNG RAMADANI",mtk:"36.67",bind:"53.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ALIYA LOLITA",mtk:"40.00",bind:"60.00",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"Muhamad Raffa Naufal",mtk:"33.33",bind:"56.67",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"NAZUAN VEGA PRADITIYA",mtk:"33.33",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"KINARA CAHYA RIASTI",mtk:"43.33",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"ALLISYA NIKITA MIRDANI",mtk:"40.00",bind:"63.33",gMtk:"Memadai",gBind:"Memadai"},
-  {nama:"REZA FIRMANSYAH",mtk:"26.67",bind:"33.33",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"STENI ALFARO",mtk:"26.67",bind:"46.67",gMtk:"Kurang",gBind:"Kurang"},
-  {nama:"DAVYNA AZZEVYA SENGKEY",mtk:"53.33",bind:"46.67",gMtk:"Memadai",gBind:"Kurang"},
-  {nama:"Muhammad Rehan",mtk:"33.33",bind:"40.00",gMtk:"Memadai",gBind:"Kurang"}
+// [nama, matematika, bahasa Indonesia, grade mtk, grade bind]  (K = Kurang, M = Memadai, B = Baik)
+const raw=[
+["BILQISYAH SHILVANA DEVY",30,66.67,"K","M"],["YUSUF AL - BARA",23.33,50,"K","M"],["Revan Raka Pratama",26.67,36.67,"K","K"],
+["NATA NADYA",43.33,70,"M","M"],["CHERYL CANTIKA AYU",23.33,70,"K","M"],["ERGIAN ALPARES",26.67,46.67,"K","K"],
+["FISCA MAYSA PUTRI",43.33,50,"M","M"],["NOVITA ARIYANTI",46.67,60,"M","M"],["ZAHRA ADELIA",23.33,70,"K","M"],
+["Ferdinan Alif",43.33,76.67,"M","B"],["MUHAMAD FAREL PRATAMA",40,63.33,"M","M"],["AISHA NUR SALSABILA",36.67,76.67,"M","B"],
+["Ayu Chandra Meisa",46.67,53.33,"M","M"],["RAISSA CALYA AURELLIA",33.33,63.33,"M","M"],["Aftabil El Fathi Anggoro",46.67,86.67,"M","B"],
+["ARELL JALENSKA WIJAYA",30,53.33,"K","M"],["GIANDRA SERUNTING AZ ZAHRA",53.33,70,"M","M"],["MALLDI ALVIAN",50,86.67,"M","B"],
+["RAFA JAYA PRAKOSO",36.67,50,"M","M"],["Novita Sari",40,76.67,"M","B"],["AZRA AURA KIRANA",40,73.33,"M","M"],
+["SAFIRA TIKA KHAIRUNNISA",36.67,86.67,"M","B"],["MUHAMAD ILHAM MAULANA",26.67,53.33,"K","M"],["MOHAMAD OKTA ABIZAR",30,66.67,"K","M"],
+["DINDA ZASKIA PUTRI",40,73.33,"M","M"],["FAJAR MUHAMAD RISKI",43.33,26.67,"M","K"],["NAIRIN NUR ALIF VIA",53.33,63.33,"M","M"],
+["CANTIKA TIARA HAQ",30,50,"K","M"],["MUHAMAD IQBAL",46.67,76.67,"M","B"],["MARINA ULA AKZIA",33.33,73.33,"M","M"],
+["AFIFA SAHIRA",40,36.67,"M","K"],["Irfan Zaki Almer",20,70,"K","M"],["RYLHAM ERPANDI",43.33,63.33,"M","M"],
+["KELVIN ALVIANO",33.33,56.67,"M","M"],["KAKA ANDIKA PRATAMA",33.33,46.67,"M","K"],["YULIA LARASATI",50,80,"M","B"],
+["RAIHAN HAFIST AL MAZID",26.67,33.33,"K","K"],["MUHAMMAD FADZAN MAULANA",50,53.33,"M","M"],["Azka Nazmi Hafiz",33.33,76.67,"M","B"],
+["ADZKIAH NARA NIKEYSHA",36.67,83.33,"M","B"],["ARSYA BIMA GHAFARA",40,70,"M","M"],["SURYANI NUR ARIFAH",53.33,70,"M","M"],
+["KANIYA SENJA SAFHIRA",43.33,60,"M","M"],["WULAN JESIKA RIZKI PRATAMA",40,63.33,"M","M"],["KHALISHA ZAHRA RIYADI",40,63.33,"M","M"],
+["Evano Putra Pratama",36.67,63.33,"M","M"],["DEVA AULIA PUTRI",43.33,66.67,"M","M"],["Raffa Ardian",56.67,63.33,"B","M"],
+["BEZITA BIMBING DJOFARI",50,50,"M","M"],["DEWI AYU SAFITRI",46.67,50,"M","M"],["MUHAMAD ARIF DISKA FAHREZI",43.33,86.67,"M","B"],
+["NAYRA DANDIA AYSIVA",56.67,86.67,"B","B"],["DAFFA ARYADINATA",60,50,"B","M"],["Muhammad Bintang Al - Arsy",43.33,63.33,"M","M"],
+["KHANAYA ZASKIYA ALZAHRA",43.33,63.33,"M","M"],["Naufal Alghiffari",26.67,36.67,"K","K"],["Lutfi Hanifah Arum Sari",36.67,60,"M","M"],
+["Muhammad Fahreza Prayogi",60,80,"B","B"],["ZAHWA EKA SAFITRI",40,43.33,"M","K"],["CLARISSA PUTRI AURELLA",30,80,"K","B"],
+["SYAQIRA SYIVA ANNAZWA",46.67,80,"M","B"],["REVAN ADI NATA",53.33,73.33,"M","M"],["BA'ADILLA SAFITRI",56.67,70,"B","M"],
+["MAUDY FEBLIA",50,46.67,"M","K"],["ARMAN ADIRA",43.33,43.33,"M","K"],["KURNIA RAHMA DHANI",56.67,76.67,"B","B"],
+["CLARA FIRDA OTISTA",40,76.67,"M","B"],["HANI VIRESTA",63.33,86.67,"B","B"],["MUHAMMAD TEGAR DWI ARDIAN",36.67,90,"M","B"],
+["NISA AISA AFRILIA",43.33,70,"M","M"],["NARAYA SAFIRA AL KHALIFI",36.67,86.67,"M","B"],["DWI ANISA FEBRIANI",30,70,"K","M"],
+["ERDI RAMADHANI",46.67,53.33,"M","M"],["CHAYSAR DEWA ALFAIRUS AKBAR",36.67,60,"M","M"],["RADITIAN SURYA PRATAMA",43.33,60,"M","M"],
+["FIQRY FERNANDA",33.33,70,"M","M"],["SHIFANA NOER KHOTIFAH",36.67,80,"M","B"],["ALFARID RIYANDI",26.67,63.33,"K","M"],
+["NEHA SALSA PUTRI",56.67,56.67,"B","M"],["MU'AMMAR FARRAS WASI",46.67,83.33,"M","B"],["INTAN DWI HERMALIZA",30,70,"K","M"],
+["Muhammad Kenza Raditya",30,63.33,"K","M"],["Calista Anindita",50,76.67,"M","B"],["REYHAN ARYA PRATAMA",60,76.67,"B","B"],
+["Nadya Callysta",40,70,"M","M"],["RAHMA HAFIZHA PUTRI",36.67,70,"M","M"],["M. Ridho Duha Fajri Yandra",26.67,53.33,"K","M"],
+["Dzakiyyah Kanaya Putri",40,80,"M","B"],["Insyani Nurhasanah",50,66.67,"M","M"],["AHMAD RAFIT USTADI",36.67,76.67,"M","B"],
+["ADINDA NUR AISYAH",33.33,20,"M","K"],["Enda Timanta Bukit",46.67,56.67,"M","M"],["ASHYFFA PRIMADHANI",50,70,"M","M"],
+["GHANI KRISNANDO",46.67,60,"M","M"],["Iqbal Khoiru Ramadan",30,63.33,"K","M"],["AURELIA RAHMALA PUTRI",33.33,76.67,"M","B"],
+["FANNYZA AGNESYA",36.67,56.67,"M","M"],["ALVIN SINAR ROSY",33.33,33.33,"M","K"],["Damar Setiawan",36.67,70,"M","M"],
+["ANDINI SESILIA",50,73.33,"M","M"],["REKA DEVIAN RAHMA",36.67,50,"M","M"],["CLARA CHELSYA NUNANG",33.33,63.33,"M","M"],
+["RAHESA SEPTIAN",46.67,83.33,"M","B"],["SARAH QUEENSHA ZAHIRAH",60,56.67,"B","M"],["AVATAR BILAL ABRAR",40,63.33,"M","M"],
+["AMANDA INGKA SILFIANA",33.33,40,"M","K"],["CHIKA NADIA BALKIS",33.33,43.33,"M","K"],["MUHAMMAD SAHRUL HAMZAH",46.67,40,"M","K"],
+["GENTA SAPUTRA WIJAYA",30,40,"K","K"],["DIKA RAMADHONI",46.67,53.33,"M","M"],["REFI SEPTA SAPUTRA",26.67,73.33,"K","M"],
+["CAHAYA AMELIA PUTRI",20,46.67,"K","K"],["SYACKE NAVEEZA SANDIA",33.33,80,"M","B"],["SILVIA RINDI YANI",43.33,46.67,"M","K"],
+["NADIA PUTRI NUR PRATAMA",30,63.33,"K","M"],["ARJUNA NAUFAL SYAHREZA",23.33,30,"K","K"],["NOFAL BAAHIR",26.67,43.33,"K","K"],
+["DESPA NUR'AINI",46.67,46.67,"M","K"],["M. FAHRI FADILLA",26.67,40,"K","K"],["M. ALYFIAN HAFIF",20,73.33,"K","M"],
+["Rizky Zulian Saputra",36.67,56.67,"M","M"],["BUNGA ALLYA",40,53.33,"M","M"],["FADHIL RAYYA WIJAYA",30,73.33,"K","M"],
+["MUHAMMAD NAUFAL FIRMADANA",43.33,73.33,"M","M"],["GHANI NUGRAHA",46.67,80,"M","B"],["Azizah Keysha Fani",40,43.33,"M","K"],
+["HAMIRA ZALYA SAPUTRI",43.33,53.33,"M","M"],["Cahya Sapitri",36.67,33.33,"M","K"],["TANZILA FASTABAQISY MAFAAZA",40,43.33,"M","K"],
+["AYU PUJI NING LESTARI",56.67,73.33,"B","M"],["FAULA HANU PRASASTI",36.67,40,"M","K"],["MUHAMMAD ASKHABUL KAFI",36.67,46.67,"M","K"],
+["RISQI QOIRUN NIDZAM",40,73.33,"M","M"],["ARYA WIGUNA",50,83.33,"M","B"],["ERIK JANUARDA",50,63.33,"M","M"],
+["JESSICA RANA PUTRI",23.33,60,"K","M"],["KEYLA AURORA AINUN",43.33,70,"M","M"],["Anindya Aurana Salsabila",33.33,53.33,"M","M"],
+["REYVAND BAHREN",46.67,73.33,"M","M"],["RIZKY BIMA BARSAKTI",60,70,"B","M"],["GENN CHESA RACKASIWI",50,66.67,"M","M"],
+["Mutiara",40,70,"M","M"],["ZEAN ZASKIA PANGESTU",26.67,40,"K","K"],["GISHEILLA KAUSABILAH",56.67,70,"B","M"],
+["CITRA MANZILLA",53.33,73.33,"M","M"],["NAUFAL AZKA FADHILA",50,76.67,"M","B"],["ZAVIER NUR ATHALLAH RAISSA",36.67,53.33,"M","M"],
+["KAYZA PRABOWO",56.67,46.67,"B","K"],["DIMAS PUTRA FARBI",43.33,60,"M","M"],["SAFA KHAIRIYA",46.67,53.33,"M","M"],
+["ARDI WAHYU WICAKSONO",56.67,80,"B","B"],["SALSA NAYLA HENIARZAH",30,73.33,"K","M"],["ZAHRA ANNISSYIFA",36.67,76.67,"M","B"],
+["SUCI AULIA",50,63.33,"M","M"],["MUHAMMAD FADAIL OBAMA",60,76.67,"B","B"],["ARIEF FADILLAH GHOFAR",60,60,"B","M"],
+["Talita Quini Arifatunisa",50,90,"M","B"],["SASKIA RAINA HAFIZAH",50,73.33,"M","M"],["DHIKA ANORAGHA GAVICKY",43.33,93.33,"M","B"],
+["MERRY IRAWATI",40,70,"M","M"],["BIA ADICAL",50,46.67,"M","K"],["KAYLA RAHMA SAWITRI",50,63.33,"M","M"],
+["SHELA PARSA RINJANI",73.33,86.67,"B","B"],["M. AZIZ JAYA",53.33,86.67,"M","B"],["Arkana El Fathi Anggoro",46.67,80,"K","B"],
+["Ruri Deah Ayu Ramadhani",43.33,60,"M","M"],["VELDA DISA AZALIA",36.67,63.33,"M","M"],["RIZKY JAYA MAHENDRA",36.67,73.33,"M","M"],
+["ANNISA KIRANA DEWI",50,66.67,"M","M"],["FIRDA ANNAURA SAHDA",36.67,66.67,"M","M"],["WILIAM ARYANDO PHINGKAREZO SIDABALOK",63.33,66.67,"B","M"],
+["Khaliz Naufal Arasikh",53.33,56.67,"M","M"],["CINTA VEGA PUTRI",26.67,40,"K","K"],["FANI FEBRIA CAHYA",33.33,40,"M","K"],
+["Rafki Widya Nofansyah",33.33,23.33,"M","K"],["ANGGUN AFRIZA",33.33,40,"M","K"],["Alfais Rizki Ramadhan",53.33,33.33,"M","K"],
+["MUHAMMAD ALBI RAHMADAN",23.33,36.67,"K","K"],["ANISA DWI AULIA",56.67,53.33,"B","M"],["MEILISA INDAH KUSUMA",40,76.67,"M","B"],
+["SYIFA ARIRA SUKMA",36.67,76.67,"M","B"],["ZELDA FITRIAN ARTISA",40,73.33,"M","M"],["MUHAMMAD ALE BIGUNA",33.33,46.67,"M","K"],
+["ZAKIYAH RAHARJO",63.33,90,"B","B"],["MUHAMMAD ARINDRA NANDANI",36.67,40,"M","K"],["OKTA NUR INDAH",43.33,63.33,"M","M"],
+["Shifa Putri Qinantasya",13.33,56.67,"K","M"],["Fernando Aditama",20,70,"K","M"],["ALDI FERDIANSYAH",26.67,40,"K","K"],
+["ANGGI SEPTIANI",36.67,66.67,"M","M"],["NICHOLAS",43.33,50,"M","M"],["JANUAR WAHYU WARDANA",33.33,36.67,"M","K"],
+["ASMARIA",33.33,60,"M","M"],["NUR HASANAH",33.33,56.67,"M","M"],["Nimas Alia Tantri",43.33,56.67,"M","M"],
+["CINTA REGINA PUTRI",50,73.33,"M","M"],["ANIFA TANIA SAPUTRI",30,40,"K","K"],["AL FARIS AMIZAN HASYIM",46.67,53.33,"M","M"],
+["NAURA DINAR AFIFAH",40,36.67,"M","K"],["Natasya Kirana Larasati",30,60,"K","M"],["AQIVA ZACINDA",46.67,76.67,"M","B"],
+["QAEFYALD RAYZEL ZAMI",43.33,60,"M","M"],["Dina Hasna Talita",43.33,53.33,"M","M"],["Muhammad Kenzo Raditya",36.67,70,"M","M"],
+["DESTA PRAMUDITYA",23.33,46.67,"K","K"],["DWI HERNASYA FEBRIANA PUTRI",46.67,56.67,"M","M"],["REVAN IRWANSYAH",33.33,60,"M","M"],
+["FARIZKI ANANDA AMAN",53.33,60,"M","M"],["REHAN RAMDANI",46.67,46.67,"M","K"],["MELATI RAHMA ATIFA",43.33,73.33,"M","M"],
+["Regan Damario",36.67,56.67,"M","M"],["PUTRI SALSABILA BACHRI",30,26.67,"K","K"],["FALISHA MAHIRA",36.67,56.67,"M","M"],
+["SAVIRA HANA",43.33,53.33,"M","M"],["ISMU ADZAM DETRA KUSUMA",53.33,70,"M","M"],["RIVANA AZALIA",40,70,"M","M"],
+["FELISSA FETRICIA",50,83.33,"M","B"],["DHAIFA LATIFAH",46.67,70,"M","M"],["AZHAR ARLIANSYAH",70,56.67,"B","M"],
+["Muhammad Shaleh",36.67,40,"M","K"],["Danang Dwi Saputra",43.33,56.67,"M","M"],["FIRMAN ZULYAN",43.33,56.67,"M","M"],
+["ZIBRAN ANUGRAH",53.33,50,"M","M"],["KIRAN DIGTA PRATAMA",33.33,40,"M","K"],["ELLEN MUFIIDAH FAJRIYAH",50,76.67,"M","B"],
+["PRATAMA EDWIN SAPUTRA",43.33,30,"M","K"],["M.NOVAL LIANSYAH",50,43.33,"M","K"],["NABILA AMALIA",40,80,"M","B"],
+["CANTIKA DELLA SAPUTRI",40,56.67,"M","M"],["NABILA DESKA FITALOKA",36.67,50,"M","M"],["ELISA OLIVIA WIJAYA",40,60,"M","M"],
+["AFGAN BRILIYAN",43.33,46.67,"M","K"],["EZA SEPTU GIANTORO",33.33,56.67,"M","M"],["SABRINA NUR ANGRAINI",40,56.67,"M","M"],
+["Muhammad Aldi Pratama",30,50,"K","M"],["SANTI SANJAYA",33.33,70,"M","M"],["SYARIVATU NADYA",50,63.33,"M","M"],
+["Zaskia Maharani",20,56.67,"K","M"],["QORI DWI CAHYANI",76.67,70,"B","M"],["Muhammad Daffa",36.67,40,"M","K"],
+["AHMAD DICKO PRATAMA",43.33,60,"M","M"],["JANICE CHALISTA MELANDY",43.33,60,"M","M"],["MEISSYA HANNY ANGGIA",40,43.33,"M","K"],
+["RIZKI GALIH RAMADHAN",23.33,63.33,"K","M"],["ELSA SIFARA",53.33,70,"M","M"],["BENING ZHAFIRA HUSNA",46.67,80,"M","B"],
+["GRACEA CAHYA ENDITA",36.67,50,"M","M"],["M Aji Satria",40,40,"M","K"],["ADITIA FEBRIANTO",46.67,60,"M","M"],
+["Nabila Riris Aulia",36.67,73.33,"M","M"],["MUHAMMAD ARYADIL PRATAMA",46.67,66.67,"M","M"],["KAYSA KAROMAH",33.33,60,"M","M"],
+["PANJI PRAYOGA",56.67,50,"B","M"],["Farel Ubad Ar Rizky",36.67,90,"M","B"],["DECHIKA RAHMA SABILLA",53.33,80,"M","B"],
+["RAYASHI WILDAYU",63.33,66.67,"B","M"],["REEY RAFAEL RAMADAN",33.33,66.67,"M","M"],["DZAKIYY AL KHAIRIY",53.33,66.67,"M","M"],
+["Dendy Pratama",26.67,30,"K","K"],["SHAFA ANINDYA KIRANA",50,63.33,"M","M"],["RIZKI ARIANI",33.33,86.67,"M","B"],
+["ANISA TANIA SAPUTRI",36.67,33.33,"M","K"],["MUHAMAD AFDAN INDRAWAN",33.33,26.67,"M","K"],["Rafhael Rizky Andika",33.33,36.67,"M","K"],
+["ASYFA NUR MAULIDAH",50,40,"M","K"],["Tasya Vania Amanda",50,63.33,"M","M"],["Muhammad Okan Alfarisi",40,56.67,"M","M"],
+["AZAM SAQARA",36.67,36.67,"M","K"],["AUDY WULAN SAPURI",53.33,76.67,"M","B"],["KESYA SABILA",40,46.67,"M","K"],
+["SHESA ANANDA RINDIANI",30,46.67,"K","K"],["QOLBI HAKIM MAULANA",40,73.33,"M","M"],["ADIZAH APRILIANA",40,73.33,"M","M"],
+["MAHESSA PUTRA",56.67,70,"B","M"],["RANIA APRIYANTI",50,43.33,"M","K"],["IBNU RAKHA ANANTA",43.33,100,"M","B"],
+["MELISA AULIA PUTRI",46.67,76.67,"M","B"],["DEVA SERLIYANI",46.67,53.33,"M","M"],["NATASYA HERNITA",43.33,83.33,"M","B"],
+["GEVANDER KHALIFA AFARO",30,46.67,"K","K"],["MUHAMMAD ZIDAN AL FAJAR",40,56.67,"M","M"],["MARSALITA KIRANA PUTRI",43.33,83.33,"M","B"],
+["Anggun Syafa Zakira",36.67,73.33,"M","M"],["Keyla Salsabila",36.67,73.33,"M","M"],["REFFANO FERDINAND",50,40,"M","K"],
+["ARCO MELANDRI PRATAMA",33.33,50,"M","M"],["RISKI FREDIANSAH",33.33,46.67,"M","K"],["EVITA CINTA LAURA",30,66.67,"K","M"],
+["NAURA BINTANG AURELLIA",50,53.33,"M","M"],["DINDA RIFKA KHARISMA",36.67,66.67,"M","M"],["TB. REHAN . M. AL FATIH",33.33,46.67,"M","K"],
+["M. ILHAM YAHYA",10,66.67,"K","M"],["ROMI ZULLIYAN",26.67,56.67,"K","M"],["BELLA SAPUTRI",33.33,73.33,"M","M"],
+["Raesah Ariyani",30,70,"K","M"],["CINTA LEONIKA",43.33,83.33,"M","B"],["CHEYSA ALYA SAFIRA",46.67,80,"M","B"],
+["KARISYA ARFIZA",30,53.33,"K","M"],["REYSA ALLIA PUTRI",36.67,76.67,"M","B"],["ALMER LUBAID RAGNAR SHAMASTHA",40,73.33,"M","M"],
+["FADHLI NOVANDRA SOPIAN",53.33,70,"M","M"],["NADIRA CAHYA RAMADANI",40,36.67,"M","K"],["SALSABILA NAHESA ZAHRA",33.33,56.67,"M","M"],
+["PUTRA",46.67,70,"M","M"],["Amaliah Endrianingrum",43.33,50,"M","M"],["ANGELICA ISNE KHARISMA",40,56.67,"M","M"],
+["Annisa Lutfiah",36.67,63.33,"M","M"],["YUDHA APTANA PRASASTA",33.33,36.67,"M","K"],["SIFA WULAN DARI",23.33,83.33,"K","B"],
+["ATIKA MEILINDA",30,76.67,"K","B"],["ADITYA KURNIAWAN",43.33,40,"M","K"],["CLARISSA EVELY DYNANDA",46.67,70,"M","M"],
+["Nadine Misselyn Putri",33.33,36.67,"M","K"],["MUHAMAD FADLAN ALFARIZKY",43.33,93.33,"M","B"],["DAFFA FADILLA",23.33,36.67,"K","K"],
+["Fathir Fadilah Ibrahim",30,63.33,"K","M"],["ANDINI PUTRI FERISA",40,66.67,"M","M"],["NAJWA ASYILA RACHMAN",43.33,73.33,"M","M"],
+["Edricko Kenza Alvarukh",50,73.33,"M","M"],["HAYARA RIFA NAFIZA",36.67,63.33,"M","M"],["FARHAN ALMER DZAKY",23.33,73.33,"K","M"],
+["BISMA FRANANDA PUTRA",30,46.67,"K","K"],["GHADI AZZAM NABIHA",43.33,66.67,"M","M"],["Muhamad Dika Saputra",43.33,46.67,"M","K"],
+["NIKITA ZEZA PUTRI APRIANT",23.33,53.33,"K","M"],["Cahya Dwie Maulind",33.33,56.67,"M","M"],["Dinda Zahira Putri",46.67,86.67,"M","B"],
+["KIANTAMA ALFARABI",46.67,66.67,"M","M"],["NUR AURA EKA PUTRI",33.33,56.67,"M","M"],["OKTAVIA INDAH SYAKILA",26.67,56.67,"K","M"],
+["WAFIQ AZIZAH AT TANIA",43.33,70,"M","M"],["ULIMA NABILAH",30,86.67,"K","B"],["Nurul fadila",33.33,50,"M","M"],
+["FARHAN MUKTI RAMADHANI",33.33,40,"M","K"],["Zahira Aulia Ahzha",30,33.33,"K","K"],["OKTARIA WIJAYA PUTRI",46.67,50,"M","M"],
+["ZAKY FARHAN",20,73.33,"K","M"],["KEYSHA PUTRI RAMADHANI",36.67,80,"M","B"],["NUR HAENY",36.67,56.67,"M","M"],
+["MAHDAVIKIA MESSIAS RILKE",53.33,80,"M","B"],["Erlangga Dias Saputra",33.33,36.67,"M","K"],["Cinta Anisa Nur Asyifa",46.67,50,"M","M"],
+["ALYA NAURA",46.67,80,"M","B"],["DEA AULIA",40,76.67,"M","B"],["KARISA OKTAFIANI",36.67,33.33,"M","K"],
+["ZAHWA SYAQILLA 150cm nego",80,86.67,"B","B"],["SABRINA AULIA AZZAHRA",30,50,"K","M"],["NADIA MUTIARA RAMADHAN",33.33,53.33,"M","M"],
+["ANGGER VICO WINATA",36.67,36.67,"M","K"],["Araya Delicya Dirozy",46.67,66.67,"M","M"],["MUHAMMAD RISKY",16.67,36.67,"K","K"],
+["ANGGI RAMADHANI",40,46.67,"M","K"],["MOHAMMAD RIZKI",43.33,50,"M","M"],["ADITIA FIRMANSYAH",33.33,40,"M","K"],
+["RAYFI AMAR TAMIMI",36.67,33.33,"M","K"],["SYAIFUL FAIZ",33.33,36.67,"M","K"],["NAZLA MIEVA NABILA",26.67,63.33,"K","M"],
+["CAHAYA ESA PUTRI",43.33,53.33,"M","M"],["M. KHADAFY",53.33,56.67,"M","M"],["ANDI ARDIANSYAH",30,53.33,"K","M"],
+["NAFISA JAUZA AZZAHRA",36.67,60,"M","M"],["MIZHA CALVIN AZARYA",76.67,83.33,"B","B"],["PANGGIH RIZQY NOPRIYANSYAH",60,60,"B","M"],
+["Alfan Rizqi",33.33,50,"M","M"],["NUR NABILA",56.67,86.67,"B","B"],["NAZWA ANANDITA",56.67,66.67,"B","M"],
+["AGUNG RAMADANI",36.67,53.33,"M","M"],["ALIYA LOLITA",40,60,"M","M"],["Muhamad Raffa Naufal",33.33,56.67,"M","M"],
+["NAZUAN VEGA PRADITIYA",33.33,63.33,"M","M"],["KINARA CAHYA RIASTI",43.33,63.33,"M","M"],["ALLISYA NIKITA MIRDANI",40,63.33,"M","M"],
+["REZA FIRMANSYAH",26.67,33.33,"K","K"],["STENI ALFARO",26.67,46.67,"K","K"],["DAVYNA AZZEVYA SENGKEY",53.33,46.67,"M","K"],
+["Muhammad Rehan",33.33,40,"M","K"]
 ];
 
-// Process data
-const students = raw.map(s => ({
-  ...s,
-  total: parseFloat(s.mtk) + parseFloat(s.bind)
-}));
+const students=raw.map(r=>({nama:r[0],mtk:r[1],bind:r[2],gM:r[3],gB:r[4],total:r[1]+r[2],me:r[0]==="M. AZIZ JAYA"}));
+const maxT=Math.max(...students.map(s=>s.total)), minT=Math.min(...students.map(s=>s.total));
+const avgT=students.reduce((a,s)=>a+s.total,0)/students.length;
+const $=id=>document.getElementById(id);
+$('sTotal').textContent=students.length;
+$('sAvg').textContent=avgT.toFixed(1);
+$('sTop').textContent=maxT.toFixed(1);
+$('sLow').textContent=minT.toFixed(1);
 
-const maxTotal = Math.max(...students.map(s => s.total));
-const minTotal = Math.min(...students.map(s => s.total));
-const avgTotal = students.reduce((a,b) => a + b.total, 0) / students.length;
-
-// Update stats
-document.getElementById('statTotal').textContent = students.length;
-document.getElementById('statAvg').textContent = avgTotal.toFixed(1);
-document.getElementById('statTop').textContent = maxTotal.toFixed(1);
-document.getElementById('statLow').textContent = minTotal.toFixed(1);
-
-let sortAsc = false;
-let currentSearch = '';
-
-function toggleSort() {
-  sortAsc = !sortAsc;
-  document.getElementById('sortLabel').textContent = sortAsc ? 'Terkecil → Terbesar' : 'Terbesar → Terkecil';
-  render();
+let asc=false, query='';
+function toggleSort(){asc=!asc;$('sortLabel').textContent=asc?'Terkecil → Terbesar':'Terbesar → Terkecil';render()}
+function hl(t,q){
+  if(!q)return t;
+  return t.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');
 }
-
-function gradeClass(g) {
-  if (g.includes('Istimewa')) return 'grade-istimewa';
-  if (g === 'Baik') return 'grade-baik';
-  if (g === 'Memadai') return 'grade-memadai';
-  return 'grade-kurang';
-}
-
-function highlightText(text, query) {
-  if (!query) return text;
-  const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
-  return text.replace(re, '<mark>$1</mark>');
-}
-
-function render() {
-  const q = currentSearch.toLowerCase().trim();
-  let filtered = students.filter(s => s.nama.toLowerCase().includes(q));
-  filtered.sort((a, b) => sortAsc ? a.total - b.total : b.total - a.total);
-
-  const tbody = document.getElementById('tableBody');
-  const noResult = document.getElementById('noResult');
-  const rc = document.getElementById('resultCount');
-
-  if (filtered.length === 0) {
-    tbody.innerHTML = '';
-    noResult.style.display = 'block';
-    rc.textContent = '0 siswa ditemukan';
-    return;
-  }
-
-  noResult.style.display = 'none';
-  rc.textContent = q ? `${filtered.length} dari ${students.length} siswa` : `${students.length} siswa`;
-
-  // Compute dense ranks (no skipped numbers: 1,2,2,3 not 1,2,2,4)
-  const ranks = [];
-  let denseRank = 1;
-  for (let i = 0; i < filtered.length; i++) {
-    if (i === 0) {
-      ranks.push(1);
-    } else if (filtered[i].total === filtered[i-1].total) {
-      ranks.push(ranks[i-1]);
-    } else {
-      denseRank = ranks[i-1] + 1;
-      ranks.push(denseRank);
-    }
-  }
-
-  tbody.innerHTML = filtered.map((s, i) => {
-    const rank = ranks[i];
-    const isTop = !q;
-    let rankClass = '';
-    if (isTop && !sortAsc) {
-      if (rank === 1) rankClass = 'r1';
-      else if (rank === 2) rankClass = 'r2';
-      else if (rank === 3) rankClass = 'r3';
-    }
-
-    const barPct = ((s.total - minTotal) / (maxTotal - minTotal) * 100).toFixed(1);
-    const namaDisplay = highlightText(s.nama, currentSearch);
-    const creatorTag = s.isCreator ? '<span class="creator-tag">⭐ Pembuat</span>' : '';
-    const rowClass = s.isCreator ? 'highlight-creator' : '';
-
-    return `<tr class="${rowClass}" style="animation-delay:${Math.min(i*0.015,0.3)}s">
-      <td><span class="rank-badge ${rankClass}">${rank}</span></td>
-      <td class="nama-cell">${namaDisplay}${creatorTag}</td>
-      <td><span class="score-pill ${gradeClass(s.gMtk)}">${s.mtk}</span></td>
-      <td><span class="score-pill ${gradeClass(s.gBind)}">${s.bind}</span></td>
-      <td class="num-col">
-        <div class="total-cell">
-          <span class="total-val">${s.total.toFixed(1)}</span>
-          <div class="total-bar-bg"><div class="total-bar" style="width:${barPct}%"></div></div>
-        </div>
-      </td>
+function render(){
+  const q=query.toLowerCase().trim();
+  const list=students.filter(s=>s.nama.toLowerCase().includes(q)).sort((a,b)=>asc?a.total-b.total:b.total-a.total);
+  const tb=$('tbody');
+  if(!list.length){tb.innerHTML='';$('none').style.display='block';$('count').textContent='0 siswa ditemukan';return}
+  $('none').style.display='none';
+  $('count').textContent=q?`${list.length} dari ${students.length} siswa`:`${students.length} siswa`;
+  const ranks=[];
+  list.forEach((s,i)=>ranks.push(i===0?1:(s.total===list[i-1].total?ranks[i-1]:ranks[i-1]+1)));
+  tb.innerHTML=list.map((s,i)=>{
+    const r=ranks[i];
+    const rc=(!q&&!asc&&r<=3)?' r'+r:'';
+    const w=((s.total-minT)/(maxT-minT)*100).toFixed(1);
+    return `<tr class="${s.me?'me':''}">
+      <td><span class="rank${rc}">${r}</span></td>
+      <td class="nama">${hl(s.nama,query)}${s.me?'<span class="tag">Pembuat</span>':''}</td>
+      <td><span class="chip g-${s.gM}">${s.mtk.toFixed(2)}</span></td>
+      <td><span class="chip g-${s.gB}">${s.bind.toFixed(2)}</span></td>
+      <td class="r"><div class="total">${s.total.toFixed(1)}</div><div class="bar"><i style="width:${w}%"></i></div></td>
     </tr>`;
   }).join('');
 }
-
-document.getElementById('searchInput').addEventListener('input', function() {
-  currentSearch = this.value;
-  render();
-});
-
-// Scroll to top button
-window.addEventListener('scroll', () => {
-  const btn = document.getElementById('scrollTop');
-  if (window.scrollY > 400) btn.classList.add('visible');
-  else btn.classList.remove('visible');
-});
-
-// Popup
-function closePopup() {
-  const overlay = document.getElementById('popupOverlay');
-  overlay.classList.add('popup-overlay-exit');
-  setTimeout(() => { overlay.style.display = 'none'; }, 300);
-}
-
+$('searchInput').addEventListener('input',function(){query=this.value;render()});
+window.addEventListener('scroll',()=>$('toTop').classList.toggle('show',window.scrollY>400));
+function closePopup(){$('popup').style.display='none'}
 render();
 </script>
 </body>
